@@ -101,10 +101,27 @@ Fit 120 Ω termination **only at the cab unit and the last tower**.
 - Use a kiosk browser (e.g. Fully Kiosk Browser) so the screen stays on and the page opens at startup.
 - The AgOpenGPS tablet can still use http://192.168.5.140 over Ethernet at the same time.
 
+**Machines and crops** (dropdowns at the top of the page)
+- **Machine profiles** (4): *Air seeder*, *Toolbar 1*, *Toolbar 2*, *Machine 4*, all renamable in Settings.
+  Each keeps its own towers count, map layout, Front/Back switches, ignored runs and learned normal.
+- **Crop presets** (4): *Peas*, *Cereal*, *Canola*, *Grass*, also renamable. Each keeps its own alarm settings:
+
+  | Crop | Blocked below | Low below | Seconds | Start delay | Tower min avg |
+  |------|---|---|---|---|---|
+  | Peas | 25 % | 60 % | 3 | 5 s | 5/s |
+  | Cereal | 25 % | 60 % | 4 | 5 s | 5/s |
+  | Canola | 25 % | 60 % | 5 | 5 s | 3/s |
+  | Grass | 20 % | 50 % | 9 | 6 s | 1/s |
+
+- **Learn normal:** with seed flowing on every run and no blockages, tap **Learn normal**. After 30 s of flow,
+  each run's usual share of its tower is stored, and from then on each run is judged against **its own normal**,
+  so a hose or sensor that always reads low doesn't false-alarm. A run reading under 30 % during learning is *not*
+  learned and is listed on the page to check. Re-learn after changing crop or moving sensors; **Clear** is in Settings.
+
 **How it decides**
 - **Monitoring** = AgOpenGPS section 1 is on. The unit hears this from AgIO's broadcasts on UDP 8888, so nothing needs changing in AgOpenGPS.
   After the section turns on, it waits the **start delay** (5 s) before checking. It stops instantly when the section goes off.
-- Each run is compared to **its own tower's average**. Below **25 %** for **3 s** = **BLOCKED** (red, buzzer). Below 60 % = low (yellow, no alarm).
+- Each run is compared to **its own tower's average** (or to its learned normal). Below **25 %** for **3 s** = **BLOCKED** (red, buzzer). Below 60 % = low (yellow, no alarm).
 - If a whole tower's average drops below **min avg** while monitoring (primary hose plugged), all its runs go red.
 - A tower that stops sending for 3 s shows **NO SIGNAL** and alarms while monitoring.
 - **Machine map** at the top shows the towers where they sit on the seeder. Each tower is drawn like its outlet head:

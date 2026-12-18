@@ -1,4 +1,5 @@
-// Monitor page served by the cab unit. Polls /data twice a second.
+// Monitor page served by the cab unit. Live data arrives over one kept-open
+// connection (port 81); /data is only a fallback.
 #pragma once
 
 const char PAGE_HTML[] = R"HTML(<!doctype html>
@@ -56,6 +57,11 @@ summary{font-weight:700;cursor:pointer}
 .set label{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .set input{width:80px;font:inherit;padding:4px;background:#0c0f12;color:var(--text);border:1px solid var(--line);border-radius:6px}
 .note{color:var(--dim);font-size:13px;margin-top:8px}
+.hsel{font:inherit;font-weight:600;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#2a313a;color:var(--text);max-width:11em}
+#learn.on{background:var(--low);border-color:var(--low);color:#111}
+#learn.done{border-color:var(--ok)}
+.grp{grid-column:1/-1;font-weight:700;margin-top:6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+#lnote{color:var(--low)}
 </style></head><body>
 <header>
   <span id="st" class="pill">Connecting...</span>
@@ -63,22 +69,32 @@ summary{font-weight:700;cursor:pointer}
   <span id="spd" class="pill">-- km/h</span>
   <span id="eth" class="pill">Ethernet</span>
   <span class="sp"></span>
+  <select id="msel" class="hsel" title="Machine"></select>
+  <select id="csel" class="hsel" title="Crop"></select>
+  <button id="learn">Learn normal</button>
   <span id="ranks"></span>
   <button id="snd">Sound off</button>
   <button id="mute">Mute 2 min</button>
 </header>
 <div id="banner"></div>
+<div class="note" id="lnote" style="padding:6px 14px 0"></div>
 <div class="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
 <div id="grid"><div class="msg">Waiting for cab unit...</div></div>
 <details><summary>Settings</summary>
 <div class="set">
+ <div class="grp" id="mgrp">Machine</div>
+ <label>Machine name <input id="mname" type="text" maxlength="15" style="width:150px"></label>
  <label>Towers on the bus <input id="towers" type="number" min="1" max="15"></label>
- <label>Blocked below % of tower avg <input id="block" type="number" min="1" max="95"></label>
+ <label>Map layout <input id="layout" type="text" style="width:150px" placeholder="1,2,3,4/5,6,7,8"></label>
+ <label>Learned normal <button id="lclear" type="button">Clear</button></label>
+ <div class="grp" id="cgrp">Crop</div>
+ <label>Crop name <input id="cname" type="text" maxlength="15" style="width:150px"></label>
+ <label>Blocked below % of normal <input id="block" type="number" min="1" max="95"></label>
  <label>Low (yellow) below % <input id="warn" type="number" min="1" max="99"></label>
  <label>Seconds low before alarm <input id="secs" type="number" min="1" max="60"></label>
  <label>Start delay after section on (s) <input id="delay" type="number" min="0" max="60"></label>
  <label>Tower min avg hits/s <input id="min" type="number" min="0" max="10000"></label>
- <label>Map layout <input id="layout" type="text" style="width:150px" placeholder="1,2,3,4/5,6,7,8"></label>
+ <div class="grp">General</div>
  <label>Units <select id="imp" style="font:inherit;padding:4px;background:#0c0f12;color:var(--text);border:1px solid var(--line);border-radius:6px">
    <option value="0">Metric (km/h)</option><option value="1">Imperial (mph)</option></select></label>
  <label>Wi-Fi for 2nd screen <input id="wifi" type="checkbox" style="width:auto"></label>
@@ -88,6 +104,10 @@ summary{font-weight:700;cursor:pointer}
 </div>
 <p><button id="save">Save settings</button></p>
 <p class="note" id="wnote"></p>
+<p class="note"><b>Machine</b> settings (towers, layout, Front/Back, ignored runs, learned normal) are kept per machine.
+<b>Crop</b> settings (alarm thresholds and timing) are kept per crop. Pick both at the top of the page.</p>
+<p class="note"><b>Learn normal:</b> with seed flowing and no blockages, tap it; after 30 s of flow each run is
+judged against its own normal reading, so uneven hoses and sensor spots don't false-alarm. Re-learn after changing crop or moving sensors.</p>
 <p class="note">Tap a run's bar to ignore it (striped) or bring it back, e.g. for a broken sensor.
 Monitoring follows AgOpenGPS section 1: it starts after the delay when the section turns on and stops when it turns off.</p>
 </details>
@@ -102,9 +122,18 @@ $('snd').onclick=()=>{ if(!ac) ac=new (window.AudioContext||window.webkitAudioCo
 $('mute').onclick=()=>fetch('/mute?s='+(mute?0:120));
 $('save').onclick=()=>{ const q=['towers','block','warn','secs','delay','min'].map(k=>k+'='+$(k).value);
   q.push('always='+($('always').checked?1:0)); q.push('imp='+$('imp').value); q.push('layout='+encodeURIComponent($('layout').value));
+  q.push('mname='+encodeURIComponent($('mname').value)); q.push('cname='+encodeURIComponent($('cname').value));
   q.push('wifi='+($('wifi').checked?1:0)); q.push('ssid='+encodeURIComponent($('ssid').value));
   const pw=$('pass').value; if(pw){ if(pw.length<8){alert('Wi-Fi password needs 8+ characters');return;} q.push('pass='+encodeURIComponent(pw)); }
   $('pass').value=''; fetch('/set?'+q.join('&')).then(()=>{cfgLoaded=false;}); };
+let namesSig='';
+function fillSel(sel,names,cur){ sel.innerHTML=names.map((n,i)=>'<option value="'+i+'">'+n.replace(/</g,'')+'</option>').join(''); sel.value=cur; }
+$('msel').onchange=e=>{ if(confirm('Switch machine to "'+e.target.selectedOptions[0].text+'"?')) fetch('/machine?i='+e.target.value).then(()=>{cfgLoaded=false;namesSig='';}); else namesSig=''; };
+$('csel').onchange=e=>{ fetch('/crop?i='+e.target.value).then(()=>{cfgLoaded=false;namesSig='';}); };
+let learning=false;
+$('learn').onclick=()=>{ if(learning){ fetch('/learn?cancel=1'); return; }
+  if(confirm('Learn normal now?\n\nSeed must be flowing on every run with NO blockages. It takes 30 seconds of flow.')) fetch('/learn?start=1'); };
+$('lclear').onclick=()=>{ if(confirm('Clear the learned normal for this machine?')) fetch('/learn?clear=1'); };
 function ignore(t,r){ if(confirm('Toggle ignore for tower '+t+' run '+r+'?')) fetch('/ignore?t='+t+'&r='+r); }
 const SC=['#2fb35a','#e0a400','#e5322d','#555','#3d4651'];
 function wedge(cx,cy,r0,r1,a0,a1){const p=(r,a)=>(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1);
@@ -156,19 +185,28 @@ function render(d){
     if(!t.on&&t.en) off.push(t.id);
     h+='<div id="tw'+t.id+'" class="tw'+(!t.en?' dis':t.on?'':' off')+'"><div class="th"><span>Tower '+t.id+'</span><small>'+
        (!t.en?'RANK OFF':t.on?(t.tune?'TUNE MODE':'avg '+t.avg+'/s'):'NO SIGNAL')+'</small></div><div class="bars">';
-    t.r.forEach((v,i)=>{ const s=t.s[i], pct=t.avg?Math.round(v*100/t.avg):0;
+    t.r.forEach((v,i)=>{ const s=t.s[i], pct=t.p?t.p[i]:(t.avg?Math.round(v*100/t.avg):0);
       if(s==2) bad.push('T'+t.id+' R'+(i+1));
       const hgt=Math.min(pct,150)/1.5;
-      h+='<div class="run s'+s+'" onclick="ignore('+t.id+','+(i+1)+')" title="'+v+'/s"><div class="well"><div class="fill" style="height:'+
+      h+='<div class="run s'+s+'" onclick="ignore('+t.id+','+(i+1)+')" title="'+v+'/s, '+pct+'% of normal"><div class="well"><div class="fill" style="height:'+
          (s==3?100:hgt)+'%"></div></div><div class="lbl">'+(i+1)+'</div></div>'; });
     h+='</div></div>';
   }
   $('grid').innerHTML=h;
+  $('lnote').textContent=d.cfg.learnNote||'';
   const b=$('banner'), parts=[];
   if(d.act&&bad.length) parts.push('BLOCKED: '+bad.join(', '));
   if(d.act&&off.length) parts.push('NO SIGNAL: tower '+off.join(', '));
   b.textContent=parts.join('  |  '); b.classList.toggle('show',parts.length>0);
+  const c=d.cfg, sig=JSON.stringify([c.machs,c.crops,c.mach,c.crop]);
+  if(c.machs&&sig!==namesSig&&document.activeElement!==$('msel')&&document.activeElement!==$('csel')){
+    fillSel($('msel'),c.machs,c.mach); fillSel($('csel'),c.crops,c.crop); namesSig=sig; }
+  learning=!!c.learning; const lb=$('learn');
+  lb.textContent=c.learning?(d.act?('Learning '+c.learnLeft+'s (tap to stop)'):'Learn: waiting for seeding'):(c.learned?'Learned \u2713 (re-learn)':'Learn normal');
+  lb.classList.toggle('on',!!c.learning); lb.classList.toggle('done',!c.learning&&!!c.learned);
+  if(c.machs){ $('mgrp').textContent='Machine: '+c.machs[c.mach]; $('cgrp').textContent='Crop: '+c.crops[c.crop]; }
   if(!cfgLoaded){ for(const k of ['towers','block','warn','secs','delay','min']) $(k).value=d.cfg[k];
+    if(c.machs){ $('mname').value=c.machs[c.mach]; $('cname').value=c.crops[c.crop]; }
     $('always').checked=!!d.cfg.always; $('imp').value=d.cfg.imp?'1':'0'; $('layout').value=d.cfg.layout||''; $('wifi').checked=!!d.cfg.wifi; $('ssid').value=d.cfg.ssid||'';
     $('wnote').textContent=d.cfg.wifi?('Second screen: join Wi-Fi "'+d.cfg.ssid+'" and open http://192.168.4.1'):'Wi-Fi is off.'; cfgLoaded=true; }
   drawMap(d);
