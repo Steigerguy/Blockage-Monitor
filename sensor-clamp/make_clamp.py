@@ -7,6 +7,10 @@ with a thin floor between the disc and the hose.
 Print both halves split-face DOWN on the bed, no supports:
 the piezo seat is then the smooth top layer (turn on ironing if you have it).
 
+The cable leaves the pocket along a slot, ramps up onto the top of the clamp,
+and a zip tie through the tunnel under it holds the cable down, so a pull on
+the cable doesn't reach the solder joints.
+
 Run:  pip install manifold3d trimesh  then  python3 make_clamp.py
 """
 from manifold3d import Manifold, CrossSection
@@ -26,7 +30,10 @@ FLOOR = 1.5              # plastic between disc and hose (thinner = more signal)
 POCKET_DEPTH = 3.0       # room for disc + solder + potting
 BOSS_W = POCKET_D + 6    # flat boss carrying the seat
 BOSS_L = 30.0
-CABLE_W = 4.5            # cable slot width
+CABLE_W = 5.0            # cable slot width (cable OD + a little)
+TIE_W = 5.2              # zip-tie tunnel width (fits 3.6 mm and 4.8 mm ties)
+TIE_H = 2.0              # zip-tie tunnel height
+TIE_FROM_END = 5.0       # tunnel centre, measured from the cable end of the clamp
 
 TAB_T = 6.0              # tab thickness (each half)
 TAB_OUT = 13.0           # how far tabs stick out past the shell
@@ -68,7 +75,8 @@ def half(top: bool):
     if top:
         seat_y = flat_y + FLOOR
         boss_top = max(seat_y + POCKET_DEPTH, R_OUT + 1.5)
-        body += box(-BOSS_W / 2, BOSS_W / 2, 0, boss_top, zc - BOSS_L / 2, zc + BOSS_L / 2)
+        # boss runs from the pocket out to the cable end, to carry the tie anchor
+        body += box(-BOSS_W / 2, BOSS_W / 2, 0, boss_top, zc - BOSS_L / 2, LENGTH)
 
     # keep only y >= 0
     body = body ^ box(-100, 100, 0, 100, -1, LENGTH + 1)
@@ -81,9 +89,19 @@ def half(top: bool):
     if top:
         # piezo seat (pocket opens upward, axis along Y)
         body -= ycyl(POCKET_D / 2, seat_y, boss_top + 1, 0, zc, SEG)
-        # cable slot from pocket out one end of the boss
-        body -= box(-CABLE_W / 2, CABLE_W / 2, seat_y + 1.0, boss_top + 1,
-                    zc, zc + BOSS_L / 2 + 1)
+        # cable: slot out of the pocket, ramp up, shallow groove to the end
+        tie_z = LENGTH - TIE_FROM_END
+        ramp_z1 = tie_z - TIE_W / 2 - 1.0          # ramp ends just before the tie
+        ramp_z0 = ramp_z1 - 6.0                    # ramp starts here
+        groove = 0.8                               # depth of the groove over the tie
+        body -= box(-CABLE_W / 2, CABLE_W / 2, seat_y + 1.0, boss_top + 1, zc, ramp_z0 + 0.01)
+        body -= Manifold.batch_hull([
+            box(-CABLE_W / 2, CABLE_W / 2, seat_y + 1.0, boss_top + 1, ramp_z0, ramp_z0 + 0.01),
+            box(-CABLE_W / 2, CABLE_W / 2, boss_top - groove, boss_top + 1, ramp_z1, ramp_z1 + 0.01)])
+        body -= box(-CABLE_W / 2, CABLE_W / 2, boss_top - groove, boss_top + 1, ramp_z1, LENGTH + 1)
+        # zip-tie tunnel straight across under the groove (prints as a short bridge)
+        tie_top = boss_top - groove - 1.6
+        body -= box(-50, 50, tie_top - TIE_H, tie_top, tie_z - TIE_W / 2, tie_z + TIE_W / 2)
 
     # bolt holes (+ nut traps on the outside face of the bottom half)
     for s in (-1, 1):

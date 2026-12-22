@@ -27,6 +27,9 @@ disc and the hose.
 3. Glue the disc into the seat **brass side down** with a thin layer of epoxy.
    Press it down so there are no air bubbles. Route the cable out the slot.
 4. Fill the pocket with epoxy or silicone to seal it and hold the cable.
+   Lay the cable up the ramp onto the top, put a **zip tie through the tunnel** near
+   the end and around the cable, and pull it snug. That takes any pull on the cable
+   off the solder joints. The tunnel takes 3.6 mm or 4.8 mm wide ties.
 5. Clamp it around the hose, ideally on the **outside of a bend**, with 4 × M4 × 16–20 mm bolts.
    The halves are designed with a 1 mm gap, so tightening squeezes the hose.
 
@@ -38,5 +41,6 @@ Bore 31.75 · length 50 · overall width about 66 · height about 40 assembled �
 
 - `HOSE_OD`: if the clamp is loose or won't close, adjust ±0.3.
 - `FLOOR`: a thinner floor (1.0) gives more signal, a thicker one more strength.
+- `CABLE_W`: cable slot width, set to 5.0 mm. Make it your cable's outside diameter + 0.5 mm.
 - `PIEZO_D`: set to 15 or 27 for other disc sizes (the boss grows to suit).
 - `SPLIT_GAP`: more gap gives more squeeze.
