@@ -30,10 +30,12 @@ FLOOR = 1.5              # plastic between disc and hose (thinner = more signal)
 POCKET_DEPTH = 3.0       # room for disc + solder + potting
 BOSS_W = POCKET_D + 6    # flat boss carrying the seat
 BOSS_L = 30.0
-CABLE_W = 5.0            # cable slot width (cable OD + a little)
-TIE_W = 5.2              # zip-tie tunnel width (fits 3.6 mm and 4.8 mm ties)
+CABLE_W = 5.5            # cable slot width (5 mm cable + 0.5)
+TIE_W = 4.0              # zip-tie tunnel width (fits ties up to 3.6 mm wide)
 TIE_H = 2.0              # zip-tie tunnel height
 TIE_FROM_END = 5.0       # tunnel centre, measured from the cable end of the clamp
+BRIDGE_TOP_W = CABLE_W + 1.5   # bridge over the tunnel: narrow at the top...
+BRIDGE_BOT_W = CABLE_W + 6.0   # ...wider at the tunnel, so the tie hugs the cable
 
 TAB_T = 6.0              # tab thickness (each half)
 TAB_OUT = 13.0           # how far tabs stick out past the shell
@@ -102,6 +104,16 @@ def half(top: bool):
         # zip-tie tunnel straight across under the groove (prints as a short bridge)
         tie_top = boss_top - groove - 1.6
         body -= box(-50, 50, tie_top - TIE_H, tie_top, tie_z - TIE_W / 2, tie_z + TIE_W / 2)
+        # Trim the bridge to a narrow tapered strip just wider than the cable, so
+        # the tie wraps the cable tightly instead of pulling on a wide flat top.
+        z0 = tie_z - TIE_W / 2 - 1.5
+        for s in (-1, 1):
+            pts = [(s * 50, tie_top), (s * BRIDGE_BOT_W / 2, tie_top),
+                   (s * BRIDGE_TOP_W / 2, boss_top + 1), (s * 50, boss_top + 1)]
+            if s > 0:
+                pts = pts[::-1]          # keep the outline counter-clockwise
+            side = Manifold.extrude(CrossSection([pts]), LENGTH + 1 - z0).translate([0, 0, z0])
+            body -= side
 
     # bolt holes (+ nut traps on the outside face of the bottom half)
     for s in (-1, 1):

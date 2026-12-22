@@ -29,7 +29,8 @@ disc and the hose.
 4. Fill the pocket with epoxy or silicone to seal it and hold the cable.
    Lay the cable up the ramp onto the top, put a **zip tie through the tunnel** near
    the end and around the cable, and pull it snug. That takes any pull on the cable
-   off the solder joints. The tunnel takes 3.6 mm or 4.8 mm wide ties.
+   off the solder joints. The tunnel takes ties up to 3.6 mm wide. The strip over the
+   tunnel is narrow (just wider than the cable) so the tie wraps the cable tightly.
 5. Clamp it around the hose, ideally on the **outside of a bend**, with 4 × M4 × 16–20 mm bolts.
    The halves are designed with a 1 mm gap, so tightening squeezes the hose.
 
@@ -41,6 +42,7 @@ Bore 31.75 · length 50 · overall width about 66 · height about 40 assembled �
 
 - `HOSE_OD`: if the clamp is loose or won't close, adjust ±0.3.
 - `FLOOR`: a thinner floor (1.0) gives more signal, a thicker one more strength.
-- `CABLE_W`: cable slot width, set to 5.0 mm. Make it your cable's outside diameter + 0.5 mm.
+- `CABLE_W`: cable slot width, set to 5.5 mm for 5 mm cable. Make it your cable's outside diameter + 0.5 mm.
+- `TIE_W`: tie tunnel width, 4.0 mm (ties up to 3.6 mm). Use 5.2 for 4.8 mm ties.
 - `PIEZO_D`: set to 15 or 27 for other disc sizes (the boss grows to suit).
 - `SPLIT_GAP`: more gap gives more squeeze.
