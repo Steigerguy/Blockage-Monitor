@@ -81,6 +81,8 @@ Fit 120 Ω termination **only at the cab unit and the last tower**.
 
 ## Cab unit: `cab_monitor/`
 
+**Wiring diagram:** [cab_monitor/WIRING.md](cab_monitor/WIRING.md)
+
 **Parts**
 - **Olimex ESP32-POE** (Ethernet). Power it from a 12 V USB car adapter into its USB-C port. PoE isn't needed.
 - **SN65HVD230** CAN module: 3V3, GND, CTX → **GPIO4**, CRX → **GPIO36** (UEXT pins 3 and 4). CANH/CANL go to the bus. Fit its 120 Ω resistor.

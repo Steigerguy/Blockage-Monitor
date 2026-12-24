@@ -41,10 +41,10 @@ const gpio_num_t CAN_TX_PIN = GPIO_NUM_4;   // UEXT pin 3 -> SN65HVD230 CTX
 const gpio_num_t CAN_RX_PIN = GPIO_NUM_36;  // UEXT pin 4 -> SN65HVD230 CRX
 const int BUZZER_PIN = 32;                  // -> 1k -> transistor -> buzzer
 
-// Buzzer type:
-// 0 = ACTIVE buzzer (beeps by itself on DC, e.g. 12 V "alarm" buzzer)
+// Buzzer type (wiring in WIRING.md):
+// 0 = ACTIVE buzzer (beeps by itself on DC, e.g. 12 V "alarm" buzzer)   <- this unit
 // 1 = PASSIVE buzzer (needs a tone, e.g. Soberton WT-1205 5 V, 2400 Hz)
-#define BUZZER_PASSIVE 1
+#define BUZZER_PASSIVE 0
 const uint32_t BUZZER_TONE_HZ = 2400;
 
 // ---------------- settings (saved in flash) ----------------

@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Segoe UI, Arial, sans-serif" font-size="15">
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="600" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#111">Cab unit wiring: Olimex ESP32-POE</text>
+  <text x="600" y="58" text-anchor="middle" font-size="14" fill="#555">12 V in at left, CAN bus out at right, Ethernet to the AgOpenGPS switch</text>
+
+  <defs>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+  </defs>
+
+  <!-- ===== 12 V rail ===== -->
+  <g stroke="#c62828" stroke-width="3" fill="none">
+    <line x1="60" y1="140" x2="150" y2="140"/>
+    <line x1="230" y1="140" x2="330" y2="140"/>
+    <line x1="390" y1="140" x2="560" y2="140"/>
+  </g>
+  <!-- ground rail -->
+  <g stroke="#111" stroke-width="3" fill="none">
+    <line x1="60" y1="660" x2="1120" y2="660"/>
+  </g>
+
+  <!-- 12V input -->
+  <circle cx="60" cy="140" r="7" fill="#fff" stroke="#c62828" stroke-width="3"/>
+  <text x="40" y="118" fill="#c62828" font-weight="700">+12 V</text>
+  <text x="34" y="100" font-size="12" fill="#555">(switched, tractor)</text>
+  <circle cx="60" cy="660" r="7" fill="#fff" stroke="#111" stroke-width="3"/>
+  <text x="38" y="688" font-weight="700">GND</text>
+
+  <!-- fuse -->
+  <rect x="150" y="128" width="80" height="24" rx="4" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="190" y="145" text-anchor="middle" font-size="13">FUSE 1 A</text>
+  <text x="190" y="118" text-anchor="middle" font-size="12" fill="#555">(2 A if it also feeds towers)</text>
+
+  <!-- TVS -->
+  <line x1="270" y1="140" x2="270" y2="235" stroke="#111" stroke-width="2"/>
+  <polygon points="258,250 282,250 270,232" fill="#111"/>
+  <line x1="256" y1="232" x2="284" y2="232" stroke="#111" stroke-width="3"/>
+  <line x1="270" y1="250" x2="270" y2="660" stroke="#111" stroke-width="2"/>
+  <text x="290" y="238" font-weight="700">TVS 1.5KE20A</text>
+  <text x="290" y="256" font-size="12" fill="#555">band (cathode) to +12 V</text>
+  <circle cx="270" cy="140" r="4" fill="#111"/><circle cx="270" cy="660" r="4" fill="#111"/>
+
+  <!-- D1 -->
+  <polygon points="330,128 330,152 366,140" fill="#111"/>
+  <line x1="368" y1="126" x2="368" y2="154" stroke="#111" stroke-width="4"/>
+  <text x="350" y="118" text-anchor="middle" font-weight="700">D1 1N5819</text>
+  <text x="350" y="175" text-anchor="middle" font-size="12" fill="#555">band →</text>
+  <line x1="368" y1="140" x2="390" y2="140" stroke="#c62828" stroke-width="3"/>
+  <text x="470" y="128" text-anchor="middle" font-size="12" fill="#c62828">protected 12 V</text>
+
+  <!-- 47uF -->
+  <line x1="410" y1="140" x2="410" y2="300" stroke="#111" stroke-width="2"/>
+  <line x1="390" y1="300" x2="430" y2="300" stroke="#111" stroke-width="3"/>
+  <path d="M390 316 Q410 306 430 316" stroke="#111" stroke-width="3" fill="none"/>
+  <line x1="410" y1="312" x2="410" y2="660" stroke="#111" stroke-width="2"/>
+  <text x="374" y="296" font-size="13">+</text>
+  <text x="300" y="340" font-weight="700">47 µF 35 V</text>
+  <circle cx="410" cy="140" r="4" fill="#111"/><circle cx="410" cy="660" r="4" fill="#111"/>
+
+  <!-- TSR regulator -->
+  <rect x="560" y="105" width="150" height="80" rx="6" fill="#f3f6fa" stroke="#111" stroke-width="2"/>
+  <text x="635" y="138" text-anchor="middle" font-weight="700">TSR 1-2450</text>
+  <text x="635" y="158" text-anchor="middle" font-size="13">12 V → 5 V</text>
+  <text x="566" y="178" font-size="11" fill="#555">1 IN</text><text x="620" y="178" font-size="11" fill="#555">2 GND</text><text x="676" y="178" font-size="11" fill="#555">3 OUT</text>
+  <line x1="635" y1="185" x2="635" y2="660" stroke="#111" stroke-width="2"/>
+  <circle cx="635" cy="660" r="4" fill="#111"/>
+
+  <!-- 5V rail -->
+  <line x1="710" y1="140" x2="800" y2="140" stroke="#ef6c00" stroke-width="3"/>
+  <text x="745" y="128" text-anchor="middle" font-size="12" fill="#ef6c00">5 V</text>
+  <!-- 10uF -->
+  <line x1="760" y1="140" x2="760" y2="300" stroke="#111" stroke-width="2"/>
+  <line x1="740" y1="300" x2="780" y2="300" stroke="#111" stroke-width="3"/>
+  <path d="M740 316 Q760 306 780 316" stroke="#111" stroke-width="3" fill="none"/>
+  <line x1="760" y1="312" x2="760" y2="660" stroke="#111" stroke-width="2"/>
+  <text x="722" y="296" font-size="13">+</text>
+  <text x="704" y="340" font-weight="700">10 µF</text>
+  <circle cx="760" cy="140" r="4" fill="#111"/><circle cx="760" cy="660" r="4" fill="#111"/>
+  <!-- D2 -->
+  <polygon points="800,128 800,152 836,140" fill="#111"/>
+  <line x1="838" y1="126" x2="838" y2="154" stroke="#111" stroke-width="4"/>
+  <text x="820" y="118" text-anchor="middle" font-weight="700">D2 1N5819</text>
+  <line x1="838" y1="140" x2="900" y2="140" stroke="#ef6c00" stroke-width="3"/>
+
+  <!-- ESP32-POE -->
+  <rect x="900" y="95" width="220" height="330" rx="8" fill="#fdecea" stroke="#8b1a1a" stroke-width="2.5"/>
+  <text x="1010" y="122" text-anchor="middle" font-weight="700" font-size="17">Olimex ESP32-POE</text>
+  <text x="1010" y="140" text-anchor="middle" font-size="12" fill="#555">(side header pin labels)</text>
+  <g font-size="14">
+    <text x="912" y="168">+5V</text>
+    <text x="912" y="208">+3.3V</text>
+    <text x="912" y="248">GND</text>
+    <text x="912" y="288">GPIO4</text>
+    <text x="912" y="328">GPIO36 (GPI36)</text>
+    <text x="912" y="368">GPIO32</text>
+  </g>
+  <text x="1010" y="408" text-anchor="middle" font-size="13">RJ45 → AgOpenGPS switch</text>
+  <line x1="900" y1="140" x2="900" y2="164" stroke="#ef6c00" stroke-width="3"/>
+  <line x1="900" y1="164" x2="908" y2="164" stroke="#ef6c00" stroke-width="3"/>
+
+  <!-- ESP GND to ground rail -->
+  <polyline points="900,244 880,244 880,660" fill="none" stroke="#111" stroke-width="2"/>
+  <circle cx="880" cy="660" r="4" fill="#111"/>
+
+  <!-- CAN module -->
+  <rect x="900" y="470" width="220" height="150" rx="8" fill="#e8eefc" stroke="#1d3f8f" stroke-width="2.5"/>
+  <text x="1010" y="494" text-anchor="middle" font-weight="700">SN65HVD230 module</text>
+  <text x="1010" y="512" text-anchor="middle" font-size="12" fill="#555">keep R2 (120 Ω) on this one</text>
+  <g font-size="14">
+    <text x="912" y="540">3V3</text><text x="912" y="562">GND</text><text x="912" y="584">CTX</text><text x="912" y="606">CRX</text>
+    <text x="1060" y="550">CANH</text><text x="1060" y="590">CANL</text>
+  </g>
+  <!-- module wiring from ESP -->
+  <g fill="none" stroke-width="2">
+    <polyline points="900,204 860,204 860,536 908,536" stroke="#ef6c00"/>
+    <polyline points="908,558 870,558 870,660" stroke="#111"/>
+    <polyline points="900,284 845,284 845,580 908,580" stroke="#1d3f8f"/>
+    <polyline points="900,324 830,324 830,602 908,602" stroke="#2e7d32"/>
+  </g>
+  <circle cx="870" cy="660" r="4" fill="#111"/>
+
+  <!-- CAN out -->
+  <g stroke-width="3" fill="none">
+    <polyline points="1120,546 1160,546 1160,700" stroke="#1565c0"/>
+    <polyline points="1120,586 1150,586 1150,700" stroke="#6a1b9a"/>
+  </g>
+  <text x="1140" y="726" font-size="13" font-weight="700" text-anchor="end">CANH / CANL to the bus (twisted pair)</text>
+  <text x="1140" y="746" font-size="12" fill="#555" text-anchor="end">Trunk plug DT 4-pin: 1 = +12 V, 2 = GND, 3 = CANH, 4 = CANL</text>
+
+  <!-- ===== Buzzer driver ===== -->
+  <!-- 12V to buzzer -->
+  <line x1="520" y1="140" x2="520" y2="370" stroke="#c62828" stroke-width="2.5"/>
+  <circle cx="520" cy="140" r="4" fill="#111"/>
+  <rect x="490" y="370" width="60" height="44" rx="6" fill="#fff8e1" stroke="#111" stroke-width="2"/>
+  <text x="520" y="397" text-anchor="middle" font-size="13" font-weight="700">BUZZ</text>
+  <text x="497" y="366" font-size="12">+</text><text x="497" y="430" font-size="12">−</text>
+  <text x="602" y="410" font-size="12" fill="#555">buzzer: 12 V active type</text>
+  <!-- flyback diode -->
+  <polyline points="520,350 585,350 585,365" fill="none" stroke="#111" stroke-width="2"/>
+  <polygon points="575,390 595,390 585,372" fill="#111"/>
+  <line x1="573" y1="372" x2="597" y2="372" stroke="#111" stroke-width="3"/>
+  <polyline points="585,390 585,436 520,436" fill="none" stroke="#111" stroke-width="2"/>
+  <text x="602" y="370" font-size="12">1N4148 (band to +12 V)</text>
+  <text x="602" y="386" font-size="11" fill="#555">only needed for a magnetic buzzer</text>
+  <circle cx="520" cy="350" r="3.5" fill="#111"/><circle cx="520" cy="436" r="3.5" fill="#111"/>
+  <!-- buzzer - to collector -->
+  <line x1="520" y1="414" x2="520" y2="480" stroke="#111" stroke-width="2"/>
+  <!-- transistor -->
+  <g transform="translate(1040,0) scale(-1,1)">
+  <circle cx="520" cy="510" r="28" fill="#fff" stroke="#111" stroke-width="2"/>
+  <line x1="506" y1="494" x2="506" y2="526" stroke="#111" stroke-width="3"/>
+  <line x1="506" y1="502" x2="520" y2="482" stroke="#111" stroke-width="2"/>
+  <line x1="506" y1="518" x2="520" y2="538" stroke="#111" stroke-width="2"/>
+  <polygon points="520,538 510,532 516,526" fill="#111"/>
+  </g>
+  <line x1="520" y1="538" x2="520" y2="660" stroke="#111" stroke-width="2"/>
+  <circle cx="520" cy="660" r="4" fill="#111"/>
+  <text x="540" y="568" font-weight="700">PN2222</text>
+  <text x="540" y="586" font-size="12" fill="#555">C top, E bottom</text>
+  <!-- base resistor from GPIO32 -->
+  <line x1="534" y1="510" x2="660" y2="510" stroke="#111" stroke-width="2"/>
+  <rect x="660" y="500" width="60" height="20" rx="3" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="690" y="494" text-anchor="middle" font-size="13" font-weight="700">1 kΩ</text>
+  <polyline points="720,510 815,510 815,364 900,364" fill="none" stroke="#7b1fa2" stroke-width="2"/>
+  <text x="690" y="538" font-size="12" fill="#7b1fa2" text-anchor="middle">GPIO32 → 1 kΩ → base</text>
+</svg>
